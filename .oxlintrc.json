@@ -15,6 +15,7 @@
     "reportUnusedDisableDirectives": "warn"
   },
   "ignorePatterns": [
+    "dist/**",
     "action/index.js",
     "vite.config.ts",
     "example/schemas/schema.js",
