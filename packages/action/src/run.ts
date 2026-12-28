@@ -116,10 +116,7 @@ export async function run() {
 
   if (onUsage) {
     // real runtime require so ncc doesn't try to resolve it from the bundle
-    const checkUsage = process
-      // @ts-expect-error getBuiltinModule exists starting node v20.16.0
-      .getBuiltinModule('module')
-      .createRequire(import.meta.url)(onUsage);
+    const checkUsage = process.getBuiltinModule('module').createRequire(import.meta.url)(onUsage);
 
     if (checkUsage) {
       config = {
@@ -229,6 +226,9 @@ export async function run() {
     (label: any) => label.name === approveLabel,
   );
 
+  // Tells users how the approve label relates to the result
+  let approveLabelNote: string | undefined;
+
   // Force Success when failOnBreaking is disabled
   if (
     (failOnBreaking === false || hasApprovedBreakingChangeLabel) &&
@@ -236,6 +236,12 @@ export async function run() {
   ) {
     core.info('FailOnBreaking disabled. Forcing SUCCESS');
     conclusion = CheckConclusion.Success;
+
+    if (hasApprovedBreakingChangeLabel) {
+      approveLabelNote = `Breaking changes were approved with the \`${approveLabel}\` label.`;
+    }
+  } else if (conclusion === CheckConclusion.Failure && pullRequest) {
+    approveLabelNote = `If these breaking changes are expected, add the \`${approveLabel}\` label to pull request #${pullRequest.number} and re-run this check.`;
   }
 
   const title =
@@ -248,7 +254,8 @@ export async function run() {
   if (checkId === null) {
     core.info('Github Action Check is disabled, use outputs to determine errors');
     if (conclusion === CheckConclusion.Failure) {
-      core.setFailed(conclusion);
+      // There is no check summary to carry the note, so the failure message has to
+      core.setFailed([title, approveLabelNote].filter(Boolean).join(' '));
     }
     return;
   }
@@ -263,7 +270,7 @@ export async function run() {
         : annotation.annotation_level !== AnnotationLevel.Notice,
     );
   }
-  const summary = createSummary(changes, 100, false);
+  const summary = createSummary(changes, 100, false, approveLabelNote);
   try {
     return await updateCheckRun(octokit, checkId, {
       conclusion,
