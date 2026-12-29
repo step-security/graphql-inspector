@@ -5,8 +5,8 @@
   "action_type": "node",
   "upstream": {
     "repository": "graphql-hive/graphql-inspector",
-    "synced_tag": "release-1795186478740",
-    "synced_commit": "978cdc2ab28a40f942bfcd420301472427e88c8c",
+    "synced_tag": "release-1797335422438",
+    "synced_commit": "2890a60ada5d80eb82e39caba56e81cb8f61f5a1",
     "archived": false
   },
   "build": {

@@ -1,6 +1,6 @@
 {
   "name": "@graphql-inspector/action",
-  "version": "6.2.9",
+  "version": "7.0.1",
   "type": "module",
   "description": "GraphQL Inspector functionality for GitHub Actions",
   "repository": {
@@ -72,15 +72,11 @@
     "@graphql-inspector/core": "*",
     "@whatwg-node/fetch": "0.10.3",
     "axios": "^1.21.1",
-    "dataloader": "2.2.2",
-    "graphql": "16.10.0",
-    "js-yaml": "^5.4.1",
-    "probot": "14.3.2",
+    "graphql": "17.0.2",
     "tslib": "2.6.2"
   },
   "devDependencies": {
-    "@types/js-yaml": "4.0.9",
-    "graphql-yoga": "5.24.6"
+    "graphql-yoga": "6.1.1"
   },
   "publishConfig": {
     "directory": "dist",

@@ -271,6 +271,53 @@ describe('simplifyChanges rule', () => {
     expect(change.message).toEqual("Field 'Foo.bar' is no longer deprecated");
   });
 
+  describe('argument and input field deprecations replace their directive usage changes', () => {
+    const cases = [
+      ['added', 'String', 'String @deprecated(reason: "After")', 'DEPRECATION_ADDED'],
+      ['removed', 'String @deprecated(reason: "Before")', 'String', 'DEPRECATION_REMOVED'],
+      [
+        'reason added',
+        'String @deprecated',
+        'String @deprecated(reason: "After")',
+        'DEPRECATION_REASON_ADDED',
+      ],
+      [
+        'reason changed',
+        'String @deprecated(reason: "Before")',
+        'String @deprecated(reason: "After")',
+        'DEPRECATION_REASON_CHANGED',
+      ],
+      [
+        'reason removed',
+        'String @deprecated(reason: "Before")',
+        'String @deprecated',
+        'DEPRECATION_REASON_REMOVED',
+      ],
+    ] as const;
+
+    test.each(cases)('argument deprecation %s', async (_title, before, after, type) => {
+      const a = buildSchema(`type Query { f(a: ${before}): String }`);
+      const b = buildSchema(`type Query { f(a: ${after}): String }`);
+
+      const changes = await diff(a, b, [simplifyChanges]);
+
+      expect(changes.map(change => [change.type, change.path])).toEqual([
+        [`FIELD_ARGUMENT_${type}`, 'Query.f.a.@deprecated'],
+      ]);
+    });
+
+    test.each(cases)('input field deprecation %s', async (_title, before, after, type) => {
+      const a = buildSchema(`input Foo { a: ${before} }`);
+      const b = buildSchema(`input Foo { a: ${after} }`);
+
+      const changes = await diff(a, b, [simplifyChanges]);
+
+      expect(changes.map(change => [change.type, change.path])).toEqual([
+        [`INPUT_FIELD_${type}`, 'Foo.a.@deprecated'],
+      ]);
+    });
+  });
+
   test('same node contains multiple changes', async () => {
     const a = buildSchema(/* GraphQL */ `
       type Query {
@@ -319,7 +366,7 @@ describe('simplifyChanges rule', () => {
             "level": "DANGEROUS",
             "reason": "Adding an enum value may break existing clients that were not programming defensively against an added case when querying an enum.",
           },
-          "message": "Enum value 'VIEWER' was added to enum 'UserRole'",
+          "message": "Enum value 'UserRole.VIEWER' was added",
           "meta": {
             "addedDirectiveDescription": null,
             "addedEnumValueName": "VIEWER",
@@ -334,7 +381,7 @@ describe('simplifyChanges rule', () => {
             "level": "BREAKING",
             "reason": "Removing a field is a breaking change. It is preferable to deprecate the field before removing it. This applies to removed union fields as well, since removal breaks client operations that contain fragments that reference the removed type through direct (... on RemovedType) or indirect means such as __typename in the consumers.",
           },
-          "message": "Field 'email' was removed from object type 'User'",
+          "message": "Object field 'User.email' was removed",
           "meta": {
             "isRemovedFieldDeprecated": false,
             "removedFieldName": "email",
@@ -348,7 +395,7 @@ describe('simplifyChanges rule', () => {
           "criticality": {
             "level": "NON_BREAKING",
           },
-          "message": "Field 'address' was added to object type 'User'",
+          "message": "Object field 'User.address' was added",
           "meta": {
             "addedFieldName": "address",
             "addedFieldReturnType": "String",

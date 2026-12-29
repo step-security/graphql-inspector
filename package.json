@@ -5,6 +5,10 @@
     "type": "git",
     "url": "git+https://github.com/step-security/graphql-inspector.git"
   },
+  "homepage": "https://github.com/step-security/graphql-inspector#readme",
+  "bugs": {
+    "url": "https://github.com/step-security/graphql-inspector/issues"
+  },
   "author": "step-security",
   "publisher": "step-security",
   "license": "MIT",
@@ -15,7 +19,8 @@
   ],
   "engines": {
     "node": ">=24",
-    "npm": ">=11"
+    "npm": ">=11",
+    "pnpm": ">=11.27.1"
   },
   "keywords": [
     "graphql",
@@ -27,7 +32,7 @@
     "action": "ncc build packages/action/src/action.ts --out dist --minify --transpile-only",
     "build": "bob build",
     "check": "bob check",
-    "lint": "eslint --cache --ignore-path .gitignore .",
+    "lint": "oxlint",
     "lint:prettier": "prettier --cache --check .",
     "package": "npm run build && npm run action",
     "prebuild": "rimraf \"packages/**/dist/\"",
@@ -35,19 +40,21 @@
     "test": "vitest"
   },
   "devDependencies": {
-    "@theguild/eslint-config": "0.13.4",
-    "@theguild/prettier-config": "2.0.7",
-    "@types/node": "20.14.15",
+    "@theguild/prettier-config": "3.0.1",
+    "@types/node": "22.20.7",
     "@vercel/ncc": "0.38.3",
     "bob-the-bundler": "7.0.1",
-    "eslint": "8.57.1",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "graphql": "17.0.2",
     "graphql-16": "npm:graphql@16.14.2",
+    "oxlint": "1.97.0",
+    "oxlint-plugin-eslint": "1.97.0",
     "prettier": "3.3.3",
     "rimraf": "6.1.4",
     "typescript": "5.9.3",
     "vite": "^6.4.5",
     "vite-tsconfig-paths": "5.1.4",
-    "vitest": "^4.1.11"
+    "vitest": "5.1.2"
   },
   "overrides": {
     "eslint-plugin-unicorn": "56.0.1"

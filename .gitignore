@@ -9,7 +9,6 @@ private-key.pem
 .DS_Store
 .idea/
 .next/
-.eslintcache
 
 # TypeScript incremental build caches
 *.tsbuildinfo
